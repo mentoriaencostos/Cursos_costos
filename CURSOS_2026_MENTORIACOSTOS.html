@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App: Determinación de Costos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            height: 250px;
+        }
+        .nav-btn.active {
+            background-color: #CC333F;
+            color: white;
+            box-shadow: 0 4px 12px rgba(204, 51, 63, 0.3);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    
+    <!-- Chosen Palette: Professional Slate & Crimson (Slate-900, Slate-50, Red-600 #CC333F) -->
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Application Structure Plan: 
+         1. Hero Dashboard: Immediate view of the "Product" (The Course) with key metrics.
+         2. Interactive Content Explorer: Tabs to switch between Level I and Level II syllabus details.
+         3. Analytics Section: Charts visualizing the course methodology (Theory vs Practice) and Module Breakdown.
+         4. Facilitator Hub: Cards for the experts.
+         5. Sticky CTA: Always accessible registration.
+    -->
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900 text-white p-4 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="font-black text-xl tracking-tighter italic">MENTORÍA<span class="text-[#CC333F]"> EN COSTOS</span></div>
+            <button onclick="scrollToSection('inscripcion')" class="bg-[#CC333F] hover:bg-red-700 text-white text-xs font-bold py-2 px-4 rounded-full transition-all">
+                INSCRIBIRSE
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero / Dashboard -->
+    <header class="bg-slate-900 text-white pt-12 pb-24 px-6 rounded-b-[3rem] shadow-2xl mb-[-4rem]">
+        <div class="max-w-5xl mx-auto text-center">
+            <span class="inline-block py-1 px-3 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-bold uppercase tracking-widest text-[#CC333F] mb-4">
+                Programa de cursos 2026
+            </span>
+            <h1 class="text-4xl md:text-6xl font-black mb-6 leading-tight">
+                Determinación de Costos<br>
+                <span class="text-slate-400">Bienes y Servicios</span>
+            </h1>
+            <p class="text-lg text-slate-300 max-w-2xl mx-auto mb-8 font-light">
+                Capacitación técnica bajo <strong class="text-white">VEN-NIF</strong>. Domina la medición precisa para decisiones estratégicas.
+            </p>
+            
+            <!-- Key Metrics Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-slate-900">
+                <div class="bg-white p-4 rounded-2xl shadow-lg">
+                    <p class="text-xs text-slate-500 font-bold uppercase">Duración</p>
+                    <p class="text-2xl font-black">16 Hrs</p>
+                     <span class="text-sm font-black">Academicas</span></p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-lg">
+                    <p class="text-xs text-slate-500 font-bold uppercase">Horario</p>
+                    <p class="text-2xl font-black">Martes y jueves</p>
+                    <span class="text-sm font-black">6:00 PM - 8:00 PM</span></p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-lg">
+                    <p class="text-xs text-slate-500 font-bold uppercase">Modalidad</p>
+                    <p class="text-2xl font-black">Online </p>
+                    <span class="text-sm font-black">(Google Meet)</span></p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-lg border-2 border-[#CC333F]">
+                    <p class="text-xs text-[#CC333F] font-bold uppercase">Inversión</p>
+                    <p class="text-2xl font-black text-[#CC333F]">25 USD </p>
+                    <span class="text-sm font-black text-[#CC333F]">(Tasa BCV)</span></p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 w-full flex-grow pt-20 pb-20">
+
+        <!-- Visualization & Content Choices:
+             - Syllabus: Interactive Tabs (Organize) -> Allow user to focus on one level at a time.
+             - Methodology: Doughnut Chart (Inform) -> Visual breakdown of how the 32 hours are spent.
+             - Team: Cards (Inform) -> Build trust with facilitator profiles.
+        -->
+
+        <div class="grid lg:grid-cols-3 gap-8">
+            
+            <!-- Left Column: Syllabus Explorer -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- Controls -->
+                <div class="flex space-x-2 bg-white p-1 rounded-xl shadow-sm border border-slate-200">
+                    <button onclick="switchTab('nivel1')" id="btn-nivel1" class="nav-btn active flex-1 py-3 rounded-lg font-bold text-sm transition-all duration-300">
+                        Nivel I
+                    </button>
+                    <button onclick="switchTab('nivel2')" id="btn-nivel2" class="nav-btn flex-1 py-3 text-slate-500 hover:bg-slate-50 rounded-lg font-bold text-sm transition-all duration-300">
+                        Nivel II
+                    </button>
+                </div>
+
+                <!-- Content Area -->
+                <div id="content-area" class="glass-panel p-6 md:p-8 rounded-3xl min-h-[400px]">
+                    <!-- Injected via JS -->
+                </div>
+
+            </div>
+
+            <!-- Right Column: Analytics & Team -->
+            <div class="space-y-6">
+                
+                <!-- Chart Card -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                    <h3 class="text-sm font-black uppercase text-slate-400 mb-4 tracking-widest text-center">Metodología del Programa</h3>
+                    <div class="chart-container">
+                        <canvas id="methodologyChart"></canvas>
+                    </div>
+                    <p class="text-center text-xs text-slate-500 mt-4 italic">
+                        "Enfoque práctico con evaluación continua en 48h."
+                    </p>
+                </div>
+
+                <!-- Facilitators -->
+                <div class="bg-slate-900 text-white p-6 rounded-3xl shadow-lg">
+                    <h3 class="text-sm font-black uppercase text-[#CC333F] mb-4 tracking-widest">Facilitadores</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3 pb-3 border-b border-slate-700">
+                            <div class="h-10 w-10 rounded-full bg-[#CC333F] flex items-center justify-center font-bold">K</div>
+                            <div>
+                                <p class="font-bold text-sm">Econ. Keyter Key</p>
+                                <p class="text-xs text-slate-400">Especialista en Administración de Costos</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="h-10 w-10 rounded-full bg-slate-700 flex items-center justify-center font-bold">S</div>
+                            <div>
+                                <p class="font-bold text-sm">Lcdo. Simón Ascanio</p>
+                                <p class="text-xs text-slate-400">Presupuesto, Finanzas y Auditoría</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Target Audience -->
+                <div class="bg-blue-50 p-6 rounded-3xl border border-blue-100">
+                    <h3 class="text-sm font-black uppercase text-blue-800 mb-2 tracking-widest">Dirigido A</h3>
+                    <p class="text-sm text-blue-900 font-medium leading-relaxed">
+                        Profesionales de contabilidad, economía, administración e ingeniería, estudiantes y público en general.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Registration Section (Footer) -->
+    <footer id="inscripcion" class="bg-white border-t border-slate-200 py-12 px-6">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl font-black mb-2 text-slate-900">¿Listo para Iniciar?</h2>
+            <p class="text-slate-500 mb-8">Reserva tu cupo contactando directamente al Lcdo. Simón Ascanio.</p>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="https://wa.me/584149103019" target="_blank" class="flex items-center justify-center gap-2 bg-[#25D366] hover:bg-green-600 text-white font-bold py-4 px-8 rounded-xl shadow-lg shadow-green-100 transition-transform hover:-translate-y-1">
+                    <span>📱</span> WhatsApp (+58 414-9103019)
+                </a>
+                <a href="mailto:Mentoriaencostos@gmail.com" class="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 px-8 rounded-xl shadow-lg transition-transform hover:-translate-y-1">
+                    <span>✉️</span> Mentoriaencostos@gmail.com
+                </a>
+            </div>
+            
+            <p class="mt-12 text-xs text-slate-400 font-bold uppercase tracking-widest">
+                &copy; 2026 Mentoría en Costos. Todos los derechos reservados.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Logic -->
+    <script>
+        // Data Store
+        const syllabusData = {
+            nivel1: {
+                title: "Nivel I: Determinación de Costos de Producción en Bienes y Servicios",
+                subtitle: "Fundamentos y Elementos bajo VEN-NIF PYME",
+                topics: [
+                    {
+                        title: "1. Fundamentos de Costos",
+                        items: [
+                            "Definición y propósitos de la contabilidad de costos.",
+                            "Clasificación según comportamiento y función.",
+                            "Marco normativo NIIF: Reconocimiento y valoración."
+                        ]
+                    },
+                    {
+                        title: "2. Elementos del Costo",
+                        items: [
+                            "Materias primas: Reconocimiento y medición.",
+                            "Mano de obra: Reconocimiento y valoración.",
+                            "Costos Indirectos (CIF): Naturaleza y asignación."
+                        ]
+                    },
+                    {
+                        title: "3. Sistema de Información",
+                        items: [
+                            "Formas de fabricación.",
+                            "Marco básico conceptual y terminológico.",
+                            "Estudios de casos prácticos integrales."
+                        ]
+                    },
+                    {
+                        title: "4. Estudios de casos reales",
+                        items: [
+                            "Resolución de Casos en el Sector de Comercio.",
+                            "Resolución de Casos en el Sector de Servicios.",
+                            "Resolución de Casos en Fabricación de Bienes."
+                        ]
+                    }
+                ]
+            },
+            nivel2: {
+                title: "Nivel II: Determinación de Costos de Producción en Bienes y Servicios",
+                subtitle: "Control, Planeación y Marco Legal",
+                topics: [
+                    {
+                        title: "1. Presupuesto",
+                        items: [
+                            "Naturaleza, desarrollo y aspectos de comportamiento.",
+                            "Presupuesto maestro y flexible."
+                        ]
+                    },
+                    {
+                        title: "2. costos Estándar",
+                        items: [
+                            "Establecimiento de los estándares.",
+                            "Análisis de variaciones."
+                        ]
+                    },
+                    {
+                        title: "3. Marco Regulatorio (LOPJ)",
+                        items: [
+                            "Providencia 003: Criterios contables para la fijación de precios.",
+                            "Providencia 070: Márgenes de ganancia."
+                        ]
+                    },
+                    {
+                        title: "4. Estudios de casos reales",
+                        items: [
+                            "Resolución de Casos en el Sector de Servicios.",
+                            "Resolución de Casos en Fabricación de Bienes."
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // Render Function
+        function renderContent(levelKey) {
+            const container = document.getElementById('content-area');
+            const data = syllabusData[levelKey];
+            
+            // Clear current content
+            container.innerHTML = '';
+            
+            // Build Header
+            const headerHtml = `
+                <div class="mb-8 fade-in">
+                    <h2 class="text-2xl md:text-3xl font-black text-slate-900 mb-1">${data.title}</h2>
+                    <p class="text-[#CC333F] font-bold text-sm uppercase tracking-wide">${data.subtitle}</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6 fade-in">
+                    ${data.topics.map((topic, index) => `
+                        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm">${topic.title.split('.')[0]}</span>
+                                <h4 class="font-bold text-slate-800 text-sm uppercase leading-tight">${topic.title.split('. ')[1] || topic.title}</h4>
+                            </div>
+                            <ul class="space-y-2">
+                                ${topic.items.map(item => `
+                                    <li class="flex gap-2 text-sm text-slate-600 leading-snug">
+                                        <span class="text-[#CC333F] mt-[2px]">•</span>
+                                        ${item}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            container.innerHTML = headerHtml;
+        }
+
+        // Switch Tab Function
+        function switchTab(levelKey) {
+            // Update Buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-[#CC333F]', 'text-white', 'shadow-lg');
+                btn.classList.add('text-slate-500');
+            });
+            
+            const activeBtn = document.getElementById(`btn-${levelKey}`);
+            activeBtn.classList.add('active');
+            activeBtn.classList.remove('text-slate-500');
+            
+            // Render Content
+            renderContent(levelKey);
+        }
+
+        // Scroll Function
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Init Chart
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initial Render
+            switchTab('nivel1');
+
+            // Chart.js Setup
+            const ctx = document.getElementById('methodologyChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Teoría y Fundamentos', 'Práctica y Casos', 'Evaluación', 'Feedback'],
+                    datasets: [{
+                        data: [30, 40, 20, 10],
+                        backgroundColor: [
+                            '#1e293b', // Slate 900
+                            '#CC333F', // Red
+                            '#94a3b8', // Slate 400
+                            '#cbd5e1'  // Slate 300
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: "'Plus Jakarta Sans', sans-serif",
+                                    size: 10
+                                },
+                                usePointStyle: true,
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        });
+    </script>
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</body>
+</html>
